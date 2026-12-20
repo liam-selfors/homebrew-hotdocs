@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""bump_formula.py: point Formula/hotdocs.rb at the newest hotdocs sdist on PyPI.
+"""bump_formula.py: point Formula/<name>.rb at the newest <name> sdist on PyPI.
 
-Reads https://pypi.org/pypi/hotdocs/json, picks the highest version that has
-an sdist (pre-releases included, since hotdocs is in alpha), and rewrites the
-formula's `url` and `sha256` when they differ. Prints the version it set, or
-nothing when the formula is already current. Needs `packaging`.
+Usage: bump_formula.py [NAME]   (NAME defaults to hotdocs)
+
+Reads https://pypi.org/pypi/<name>/json, picks the highest version that has
+an sdist (pre-releases included, since these tools are in alpha), and
+rewrites the formula's `url` and `sha256` when they differ. Prints the
+version it set, or nothing when the formula is already current. Needs
+`packaging`.
 """
 from __future__ import annotations
 
@@ -16,7 +19,8 @@ from pathlib import Path
 
 from packaging.version import Version
 
-FORMULA = Path(__file__).resolve().parents[1] / "Formula" / "hotdocs.rb"
+FORMULA_DIR = Path(__file__).resolve().parents[1] / "Formula"
+
 def newest_sdist(data: dict) -> tuple[str, str, str] | None:
     best = None
     for version, files in data["releases"].items():
@@ -27,18 +31,20 @@ def newest_sdist(data: dict) -> tuple[str, str, str] | None:
 
 
 def main() -> int:
-    with urllib.request.urlopen("https://pypi.org/pypi/hotdocs/json", timeout=30) as resp:
+    name = sys.argv[1] if len(sys.argv) > 1 else "hotdocs"
+    formula = FORMULA_DIR / f"{name}.rb"
+    with urllib.request.urlopen(f"https://pypi.org/pypi/{name}/json", timeout=30) as resp:
         data = json.load(resp)
     found = newest_sdist(data)
     if found is None:
         print("no sdist on PyPI", file=sys.stderr)
         return 1
     version, url, sha = found
-    text = FORMULA.read_text()
+    text = formula.read_text()
     new = re.sub(r'^(\s*url ")[^"]+(")', rf"\g<1>{url}\g<2>", text, count=1, flags=re.M)
     new = re.sub(r'^(\s*sha256 ")[0-9a-f]+(")', rf"\g<1>{sha}\g<2>", new, count=1, flags=re.M)
     if new != text:
-        FORMULA.write_text(new)
+        formula.write_text(new)
         print(version)
     return 0
 
