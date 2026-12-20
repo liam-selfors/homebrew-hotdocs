@@ -19,6 +19,10 @@ class Factpull < Formula
     python = formula_opt_bin("python@3.14")/"python3.14"
     system python, "-m", "venv", libexec
     system libexec/"bin/pip", "install", "--no-cache-dir", buildpath
+    # biform-dmt requires psycopg[binary], whose bundled dylibs have too little
+    # header room for Homebrew to relocate them. Only Postgres targets import
+    # psycopg (lazily), so drop the binary build; DuckDB works without it.
+    system libexec/"bin/pip", "uninstall", "--yes", "psycopg-binary"
     bin.install_symlink libexec/"bin/factpull"
   end
 
