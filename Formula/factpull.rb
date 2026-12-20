@@ -24,7 +24,7 @@ class Factpull < Formula
 
   test do
     assert_match version.to_s, shell_output("#{bin}/factpull --version")
-    (testpath/"sources").mkpath
+    system bin/"factpull", "init"
     (testpath/"sources/people.csv").write("id,name\n1,Ada\n2,Grace\n")
     system bin/"factpull", "build"
     assert_match "2", shell_output("#{bin}/factpull query 'select count(*) from people'")
