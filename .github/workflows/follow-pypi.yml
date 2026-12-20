@@ -1,0 +1,43 @@
+# Keeps Formula/hotdocs.rb on the newest hotdocs release on PyPI.
+# Every three hours (and on demand) it reads PyPI; when a newer sdist is
+# there, it points `url` and `sha256` at it, checks the formula installs and
+# passes its test on macOS, and commits the change to main.
+name: Follow PyPI releases
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: follow-pypi
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Point the formula at the newest sdist
+        id: bump
+        run: |
+          python3 -m pip install --quiet --break-system-packages packaging
+          version="$(python3 tools/bump_formula.py)"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+      - name: Install and test the formula
+        if: steps.bump.outputs.version != ''
+        run: |
+          brew tap-new --no-git local/hotdocs-ci
+          cp Formula/hotdocs.rb "$(brew --repository)/Library/Taps/local/homebrew-hotdocs-ci/Formula/"
+          brew install --build-from-source local/hotdocs-ci/hotdocs
+          brew test local/hotdocs-ci/hotdocs
+      - name: Commit
+        if: steps.bump.outputs.version != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "hotdocs ${{ steps.bump.outputs.version }}"
+          git push origin HEAD:main
