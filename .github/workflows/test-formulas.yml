@@ -1,0 +1,27 @@
+# Installs each formula from source on macOS and runs its test, on every
+# pull request that changes a formula (and on demand).
+name: Test formulas
+
+on:
+  pull_request:
+    paths: ["Formula/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        formula: [hotdocs, factpull]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install and test
+        run: |
+          brew tap-new --no-git local/hotdocs-ci
+          cp Formula/${{ matrix.formula }}.rb "$(brew --repository)/Library/Taps/local/homebrew-hotdocs-ci/Formula/"
+          brew install --build-from-source local/hotdocs-ci/${{ matrix.formula }}
+          brew test local/hotdocs-ci/${{ matrix.formula }}
