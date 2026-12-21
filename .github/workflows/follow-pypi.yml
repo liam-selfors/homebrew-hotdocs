@@ -1,4 +1,4 @@
-# Keeps each formula (hotdocs, factpull) on its newest release on PyPI.
+# Keeps the hotdocs formula on its newest release on PyPI.
 # Every three hours (and on demand) it reads PyPI; when a newer sdist is
 # there, it points `url` and `sha256` at it, checks the formula installs and
 # passes its test on macOS, and commits the change to main.
@@ -23,7 +23,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        formula: [hotdocs, factpull]
+        formula: [hotdocs]
     steps:
       - uses: actions/checkout@v4
       - name: Point the formula at the newest sdist
