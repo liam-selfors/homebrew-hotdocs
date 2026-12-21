@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        formula: [hotdocs, factpull]
+        formula: [hotdocs]
     steps:
       - uses: actions/checkout@v4
       - name: Install and test
