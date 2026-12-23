@@ -12,8 +12,8 @@
 class Hotdocs < Formula
   desc "Spec-driven agentic development: specs in, verified code out"
   homepage "https://github.com/liam-selfors/hotdocs"
-  url "https://files.pythonhosted.org/packages/24/c3/49f596519d65a2bb591beac0ab5d2076e6c94eefd1afc1effc7feaa08afd/hotdocs-0.1.0a4.tar.gz"
-  sha256 "a285b60665e947ebee49687e2866b13612b9ee05df83cf3ebee9cc0069629268"
+  url "https://files.pythonhosted.org/packages/cc/ca/f8816d8e6e7803c72d0b014ff40019c5ee9c0b608ddb874cc54e23bd017c/hotdocs-0.1.0a5.tar.gz"
+  sha256 "b0148e32f10b30ffb48f8c5e2160d4e0c64fd93064a8bdb8cb84a7cadc9d8ce3"
   license "Apache-2.0"
 
   depends_on "python@3.14"
