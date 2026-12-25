@@ -1,14 +1,18 @@
-# Homebrew formula for a personal tap (D358), e.g. the repository
-# <owner>/homebrew-hotdocs, installed with
+# Homebrew formula for the personal tap (D358), the repository
+# liam-selfors/homebrew-hotdocs, installed with
 #
-#   brew install <owner>/hotdocs/hotdocs
+#   brew install liam-selfors/hotdocs/hotdocs
 #
-# It installs the downloaded sdist, whose checksum is pinned below, and its
+# Its template is packaging/homebrew/hotdocs.rb in liam-selfors/hotdocs;
+# change both together. `url` and `sha256` are kept on the newest PyPI
+# release by .github/workflows/follow-pypi.yml (see the README).
+#
+# It installs the downloaded sdist, whose checksum the formula pins, and its
 # pinned dependencies from PyPI into a private virtual environment.
 # Dependencies are installed from wheels, not built from source (DuckDB's
 # source build is impractical), so this formula suits a personal tap, not
-# homebrew-core. After each PyPI release, set `url` and
-# `sha256` to that release's sdist (`shasum -a 256 hotdocs-<v>.tar.gz`).
+# homebrew-core. `url` is the sdist URL that PyPI lists for a release
+# (`brew audit` rejects the short /packages/source/ form).
 class Hotdocs < Formula
   desc "Spec-driven agentic development: specs in, verified code out"
   homepage "https://github.com/liam-selfors/hotdocs"
